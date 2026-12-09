@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ApexEarn</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg-dark: #0b0e14;
+      --card-bg: rgba(18, 24, 38, 0.85);
+      --border-glow: rgba(56, 189, 248, 0.25);
+      --accent-blue: #38bdf8;
+      --accent-gold: #facc15;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Welcome Screen (Before Game Starts) */
+    #welcome-screen {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 48px 24px 40px;
+      background-image: url('https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExdndseDlvZ3hlOWRzang1bnN4cHZwNm90MmpydW1hNmc2a2UwaG42eiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/IM9PCaF58xkPn6FPoL/giphy.gif');
+      background-size: cover;
+      background-position: center;
+      z-index: 100;
+    }
+
+    #welcome-screen::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(11, 14, 20, 0.5) 0%, rgba(11, 14, 20, 0.15) 50%, rgba(11, 14, 20, 0.75) 100%);
+      z-index: -1;
+    }
+
+    .welcome-header {
+      text-align: center;
+      text-shadow: 0 4px 16px rgba(0, 0, 0, 0.85);
+    }
+
+    .welcome-header h1 {
+      font-size: 2.6rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      background: linear-gradient(90deg, #ffffff, #38bdf8, #facc15);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .welcome-header p {
+      margin-top: 8px;
+      font-size: 1rem;
+      color: #e2e8f0;
+      font-weight: 500;
+    }
+
+    #start-btn {
+      width: 100%;
+      max-width: 320px;
+      padding: 16px 24px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #0b0e14;
+      background: linear-gradient(135deg, #facc15 0%, #f59e0b 100%);
+      border: none;
+      border-radius: 16px;
+      box-shadow: 0 8px 25px rgba(250, 204, 21, 0.45);
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    #start-btn:active {
+      transform: scale(0.96);
+    }
+
+        /* Main App Container */
+    #app-container {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      background-image: url('https://i.imgur.com/nSk52Ox.png');
+      background-size: cover;
+      background-position: center;
+    }
+
+    #app-container::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(11, 14, 20, 0.78);
+      backdrop-filter: blur(3px);
+      z-index: 0;
+    }
+
+    /* Top Bar */
+    .top-bar {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 14px;
+      background: rgba(15, 23, 42, 0.8);
+      border-bottom: 1px solid var(--border-glow);
+    }
+
+    .top-left-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .deposit-trigger-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 11px;
+      background: linear-gradient(135deg, rgba(250, 204, 21, 0.2), rgba(245, 158, 11, 0.35));
+      border: 1px solid rgba(250, 204, 21, 0.6);
+      border-radius: 12px;
+      color: var(--accent-gold);
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .deposit-trigger-btn img {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .exchange-trigger-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 11px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(14, 165, 233, 0.35));
+      border: 1px solid rgba(56, 189, 248, 0.65);
+      border-radius: 12px;
+      color: var(--accent-blue);
+      font-weight: 700;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .exchange-trigger-btn img {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .audio-btn {
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+      border-radius: 10px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-glow);
+      color: var(--text-main);
+      font-size: 1.05rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    /* Content Area */
+    .content-area {
+      position: relative;
+      z-index: 5;
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Stats Row (Points & Tap Power Side-by-Side) */
+    .stats-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .stat-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-glow);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .stat-value {
+      margin-top: 4px;
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--accent-gold);
+    }
+
+    .stat-value.blue {
+      color: var(--accent-blue);
+    }
+
+    /* Tap Zone & Circle Coin */
+    .tap-zone {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    #tap-coin-btn {
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      border: 4px solid rgba(250, 204, 21, 0.55);
+      box-shadow: 0 0 35px rgba(56, 189, 248, 0.35), inset 0 0 20px rgba(250, 204, 21, 0.25);
+      background-color: #111827;
+      background-image: url('https://i.imgur.com/IgEvXi0.png');
+      background-size: cover;
+      background-position: center;
+      cursor: pointer;
+      transition: transform 0.08s ease;
+    }
+
+    #tap-coin-btn:active {
+      transform: scale(0.93);
+    }
+
+    /* Floating Score Animation */
+    .floating-point {
+      position: fixed;
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--accent-gold);
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+      pointer-events: none;
+      z-index: 50;
+      animation: floatUp 0.85s ease-out forwards;
+    }
+
+    @keyframes floatUp {
+      0% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-75px) scale(1.25);
+      }
+    }
+
+    /* Energy & Subtle Status Bar */
+    .energy-section {
+      margin-top: 12px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-glow);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .energy-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .energy-bar-bg {
+      width: 100%;
+      height: 10px;
+      background: rgba(15, 23, 42, 0.9);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .energy-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #38bdf8, #818cf8);
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
+
+    .subtle-status-bar {
+      margin-top: 10px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.65);
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* Secondary Tabs (Upgrade, Leaderboard, Airdrop) */
+    .section-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .list-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-glow);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .action-btn {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: none;
+      background: var(--accent-blue);
+      color: #0b0e14;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .action-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .airdrop-box {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: var(--card-bg);
+      border: 1px solid var(--border-glow);
+      border-radius: 18px;
+      padding: 24px;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: relative;
+      z-index: 10;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: rgba(15, 23, 42, 0.92);
+      border-top: 1px solid var(--border-glow);
+      padding: 8px 6px;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 6px 4px;
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      font-weight: 600;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .nav-item.active {
+      color: var(--accent-gold);
+      background: rgba(250, 204, 21, 0.12);
+    }
+
+    /* Modals (Deposit & Exchange Star to Apex Coin) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 60;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 370px;
+      background: #111827;
+      border: 1px solid var(--accent-gold);
+      border-radius: 18px;
+      padding: 18px;
+    }
+
+    .modal-card.exchange-card {
+      border-color: var(--accent-blue);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .exchange-rate-banner {
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      font-size: 0.85rem;
+      color: #e2e8f0;
+      text-align: center;
+    }
+
+    .exchange-input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .exchange-input-group label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .exchange-input {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-glow);
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text-main);
+      font-size: 1rem;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .exchange-preview {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(250, 204, 21, 0.35);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .exchange-preview img {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .exchange-buy-btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #38bdf8, #2563eb);
+      color: #ffffff;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .star-package {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px;
+      background: rgba(30, 41, 59, 0.8);
+      border: 1px solid var(--border-glow);
+      border-radius: 12px;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+
+    .star-package-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .star-package-left img {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+  </style>
+</head>
+
+  <body>
+  <!-- Welcome Screen -->
+  <section id="welcome-screen">
+    <div class="welcome-header">
+      <h1>ApexEarn</h1>
+      <p>Tap, Upgrade &amp; Collect Rewards</p>
+    </div>
+    <button id="start-btn">Start Earning Now</button>
+  </section>
+
+  <!-- Main App -->
+  <main id="app-container" class="hidden">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="top-left-actions">
+        <button id="open-deposit-btn" class="deposit-trigger-btn">
+          <img src="https://i.imgur.com/9tn60nR.jpeg" alt="Star" />
+          <span>Deposit Stars</span>
+        </button>
+
+        <button id="open-exchange-btn" class="exchange-trigger-btn">
+          <img src="https://i.imgur.com/IgEvXi0.png" alt="Apex Coin" />
+          <span>Exchange Star to Apex Coin</span>
+        </button>
+      </div>
+
+      <button id="mute-toggle-btn" class="audio-btn" title="Toggle Sound">🔊</button>
+    </header>
+
+    <!-- Content Area -->
+    <div class="content-area">
+      <!-- TAB 1: GAME -->
+      <div id="tab-game" class="tab-view" style="display: flex; flex-direction: column; flex: 1;">
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="stat-label">Total Apex Coins</div>
+            <div id="total-points" class="stat-value">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Tap Power</div>
+            <div id="tap-power-display" class="stat-value blue">+1</div>
+          </div>
+        </div>
+
+        <div class="tap-zone">
+          <div id="tap-coin-btn" role="button" aria-label="Tap Coin"></div>
+        </div>
+
+        <div class="energy-section">
+          <div class="energy-header">
+            <span>⚡ Energy (1h Full Refill)</span>
+            <span id="energy-text">1000 / 1000</span>
+          </div>
+          <div class="energy-bar-bg">
+            <div id="energy-bar-fill" class="energy-bar-fill"></div>
+          </div>
+          <div class="subtle-status-bar">
+            <span id="status-tap-lvl">Tap Lv. 1</span>
+            <span id="status-energy-lvl">Energy Lv. 1</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: UPGRADE -->
+      <div id="tab-upgrade" class="tab-view hidden">
+        <h2 class="section-title">Boost &amp; Upgrades</h2>
+
+        <div class="list-card">
+          <div>
+            <strong>Multitap</strong>
+            <div style="font-size: 0.8rem; color: var(--text-muted);">+1 Coin per tap (Lv. <span id="upg-tap-lvl">1</span>)</div>
+          </div>
+          <button id="buy-tap-upg" class="action-btn">100 Coins</button>
+        </div>
+
+        <div class="list-card">
+          <div>
+            <strong>Energy Limit</strong>
+            <div style="font-size: 0.8rem; color: var(--text-muted);">+500 Max Energy (Lv. <span id="upg-energy-lvl">1</span>)</div>
+          </div>
+          <button id="buy-energy-upg" class="action-btn">150 Coins</button>
+        </div>
+      </div>
+
+      <!-- TAB 3: LEADERBOARD -->
+      <div id="tab-leaderboard" class="tab-view hidden">
+        <h2 class="section-title">Top Earners</h2>
+        <div id="leaderboard-list"></div>
+      </div>
+
+      <!-- TAB 4: AIRDROP -->
+      <div id="tab-airdrop" class="tab-view hidden" style="flex: 1;">
+        <div class="airdrop-box">
+          <div style="font-size: 2.5rem; margin-bottom: 10px;">🪂</div>
+          <h2>Airdrop</h2>
+          <p style="margin-top: 8px; color: var(--accent-gold); font-weight: 700;">Coming Soon</p>
+          <p style="margin-top: 6px; font-size: 0.85rem; color: var(--text-muted);">
+            Keep collecting Apex Coins and upgrading your levels to qualify for the upcoming token distribution.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+      <div class="nav-item active" data-tab="game">
+        <span>🎮</span>
+        <span>Game</span>
+      </div>
+      <div class="nav-item" data-tab="upgrade">
+        <span>⚡</span>
+        <span>Upgrade</span>
+      </div>
+      <div class="nav-item" data-tab="leaderboard">
+        <span>🏆</span>
+        <span>Leaderboard</span>
+      </div>
+      <div class="nav-item" data-tab="airdrop">
+        <span>🪂</span>
+        <span>Airdrop</span>
+      </div>
+    </nav>
+  </main>
+
+  <!-- Exchange Star to Apex Coin Modal (Stars Only) -->
+  <div id="exchange-modal" class="modal-backdrop hidden">
+    <div class="modal-card exchange-card">
+      <div class="modal-header">
+        <h3 style="color: var(--accent-blue); font-size: 1rem;">Exchange Star to Apex Coin</h3>
+        <button id="close-exchange-btn" style="background:none; border:none; color:#fff; font-size:1.2rem; cursor:pointer;">✕</button>
+      </div>
+
+      <div class="exchange-rate-banner">
+        Apex Coin is purchasable <strong>only with Stars</strong>.<br />
+        Rate: <strong>100 Stars = 10,000 Apex Coins</strong> (1 Star = 100 Coins)
+      </div>
+
+      <div class="exchange-input-group">
+        <label for="star-amount-input">Enter Stars Amount to Spend:</label>
+        <input id="star-amount-input" class="exchange-input" type="number" min="1" step="1" value="100" />
+      </div>
+
+      <div class="exchange-preview">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <img src="https://i.imgur.com/IgEvXi0.png" alt="Apex Coin" />
+          <span style="font-size:0.85rem; color:var(--text-muted);">You Get:</span>
+        </div>
+        <strong id="exchange-coin-preview" style="color: var(--accent-gold); font-size: 1.05rem;">10,000 Apex Coins</strong>
+      </div>
+
+      <button id="confirm-exchange-btn" class="exchange-buy-btn">Buy Apex Coins with Stars</button>
+    </div>
+  </div>
+
+  <!-- Deposit Stars Modal -->
+  <div id="deposit-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 style="color: var(--accent-gold);">Deposit Telegram Stars</h3>
+        <button id="close-deposit-btn" style="background:none; border:none; color:#fff; font-size:1.2rem; cursor:pointer;">✕</button>
+      </div>
+
+      <div class="star-package" data-stars="50" data-reward="5000">
+        <div class="star-package-left">
+          <img src="https://i.imgur.com/9tn60nR.jpeg" alt="Star" />
+          <div>
+            <strong>50 Stars</strong>
+            <div style="font-size: 0.78rem; color: var(--text-muted);">+5,000 Apex Coins</div>
+          </div>
+        </div>
+        <span class="action-btn">Select</span>
+      </div>
+
+      <div class="star-package" data-stars="100" data-reward="10000">
+        <div class="star-package-left">
+          <img src="https://i.imgur.com/9tn60nR.jpeg" alt="Star" />
+          <div>
+            <strong>100 Stars</strong>
+            <div style="font-size: 0.78rem; color: var(--text-muted);">+10,000 Apex Coins</div>
+          </div>
+        </div>
+        <span class="action-btn">Select</span>
+      </div>
+
+      <div class="star-package" data-stars="500" data-reward="50000">
+        <div class="star-package-left">
+          <img src="https://i.imgur.com/9tn60nR.jpeg" alt="Star" />
+          <div>
+            <strong>500 Stars</strong>
+            <div style="font-size: 0.78rem; color: var(--text-muted);">+50,000 Apex Coins</div>
+          </div>
+        </div>
+        <span class="action-btn">Select</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Audio Elements (Place bg.mp3 and tap.mp3 alongside index.html) -->
+  <audio id="bg-music" loop preload="auto" src="./bg.mp3"></audio>
+  <audio id="tap-sfx" preload="auto" src="./tap.mp3"></audio>
+
+      <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    // Exchange Rate: 100 Stars = 10,000 Apex Coins (100 coins per star)
+    const COINS_PER_STAR = 100;
+
+    // Game State
+    const state = {
+      points: Number(localStorage.getItem('apex_points')) || 0,
+      tapLevel: Number(localStorage.getItem('apex_tap_lvl')) || 1,
+      energyLevel: Number(localStorage.getItem('apex_energy_lvl')) || 1,
+      energy: Number(localStorage.getItem('apex_energy')) || 1000,
+      lastTick: Number(localStorage.getItem('apex_last_tick')) || Date.now(),
+      isMuted: false
+    };
+
+    const getTapPower = () => state.tapLevel;
+    const getMaxEnergy = () => 1000 + (state.energyLevel - 1) * 500;
+    const getTapUpgradeCost = () => Math.floor(100 * Math.pow(1.8, state.tapLevel - 1));
+    const getEnergyUpgradeCost = () => Math.floor(150 * Math.pow(1.8, state.energyLevel - 1));
+
+    // DOM Elements
+    const welcomeScreen = document.getElementById('welcome-screen');
+    const appContainer = document.getElementById('app-container');
+    const startBtn = document.getElementById('start-btn');
+    const bgMusic = document.getElementById('bg-music');
+    const tapSfx = document.getElementById('tap-sfx');
+    const muteToggleBtn = document.getElementById('mute-toggle-btn');
+
+    const totalPointsEl = document.getElementById('total-points');
+    const tapPowerEl = document.getElementById('tap-power-display');
+    const energyTextEl = document.getElementById('energy-text');
+    const energyBarFillEl = document.getElementById('energy-bar-fill');
+    const statusTapLvlEl = document.getElementById('status-tap-lvl');
+    const statusEnergyLvlEl = document.getElementById('status-energy-lvl');
+    const tapCoinBtn = document.getElementById('tap-coin-btn');
+
+    // Sync offline energy refill (Full refill in 3600 seconds / 1 hour)
+    function syncOfflineEnergy() {
+      const now = Date.now();
+      const elapsedSeconds = (now - state.lastTick) / 1000;
+      const maxE = getMaxEnergy();
+      const regenPerSecond = maxE / 3600;
+      state.energy = Math.min(maxE, state.energy + elapsedSeconds * regenPerSecond);
+      state.lastTick = now;
+    }
+
+    function saveState() {
+      localStorage.setItem('apex_points', Math.floor(state.points));
+      localStorage.setItem('apex_tap_lvl', state.tapLevel);
+      localStorage.setItem('apex_energy_lvl', state.energyLevel);
+      localStorage.setItem('apex_energy', state.energy);
+      localStorage.setItem('apex_last_tick', state.lastTick);
+    }
+
+    // Start Button & Audio Initialization
+    startBtn.addEventListener('click', () => {
+      welcomeScreen.classList.add('hidden');
+      appContainer.classList.remove('hidden');
+      if (!state.isMuted) {
+        bgMusic.volume = 0.45;
+        bgMusic.play().catch(() => {});
+      }
+      renderUI();
+    });
+
+    // Mute / Unmute Toggle
+    muteToggleBtn.addEventListener('click', () => {
+      state.isMuted = !state.isMuted;
+      bgMusic.muted = state.isMuted;
+      tapSfx.muted = state.isMuted;
+      muteToggleBtn.textContent = state.isMuted ? '🔇' : '🔊';
+      if (!state.isMuted && bgMusic.paused) {
+        bgMusic.play().catch(() => {});
+      }
+    });
+
+    // Tap Action
+    tapCoinBtn.addEventListener('pointerdown', (e) => {
+      const power = getTapPower();
+      if (state.energy < power) return;
+
+      state.energy -= power;
+      state.points += power;
+      state.lastTick = Date.now();
+
+      // Play Tap SFX
+      if (!state.isMuted) {
+        tapSfx.currentTime = 0;
+        tapSfx.play().catch(() => {});
+      }
+
+      // Telegram Haptic Feedback
+      if (tg?.HapticFeedback) {
+        tg.HapticFeedback.impactOccurred('light');
+      }
+
+      // Floating "+N" animation
+      const floatEl = document.createElement('div');
+      floatEl.className = 'floating-point';
+      floatEl.textContent = `+${power}`;
+      floatEl.style.left = `${e.clientX - 12}px`;
+      floatEl.style.top = `${e.clientY - 20}px`;
+      document.body.appendChild(floatEl);
+      setTimeout(() => floatEl.remove(), 850);
+
+      saveState();
+      renderUI();
+    });
+
+    // Continuous 1-Hour Energy Regeneration Loop
+    setInterval(() => {
+      const maxE = getMaxEnergy();
+      if (state.energy < maxE) {
+        const regenPerSecond = maxE / 3600;
+        state.energy = Math.min(maxE, state.energy + regenPerSecond);
+        state.lastTick = Date.now();
+        saveState();
+        renderUI();
+      }
+    }, 1000);
+
+            // Exchange Star to Apex Coin Logic (Stars Only)
+    const exchangeModal = document.getElementById('exchange-modal');
+    const openExchangeBtn = document.getElementById('open-exchange-btn');
+    const closeExchangeBtn = document.getElementById('close-exchange-btn');
+    const starAmountInput = document.getElementById('star-amount-input');
+    const exchangeCoinPreview = document.getElementById('exchange-coin-preview');
+    const confirmExchangeBtn = document.getElementById('confirm-exchange-btn');
+
+    function updateExchangePreview() {
+      const stars = Math.max(0, Math.floor(Number(starAmountInput.value) || 0));
+      const coinsToReceive = stars * COINS_PER_STAR;
+      exchangeCoinPreview.textContent = `${coinsToReceive.toLocaleString()} Apex Coins`;
+    }
+
+    openExchangeBtn.addEventListener('click', () => {
+      updateExchangePreview();
+      exchangeModal.classList.remove('hidden');
+    });
+
+    closeExchangeBtn.addEventListener('click', () => {
+      exchangeModal.classList.add('hidden');
+    });
+
+    starAmountInput.addEventListener('input', updateExchangePreview);
+
+    confirmExchangeBtn.addEventListener('click', () => {
+      const stars = Math.floor(Number(starAmountInput.value) || 0);
+      if (stars <= 0) return;
+
+      const coinsToReceive = stars * COINS_PER_STAR;
+
+      const completeExchange = () => {
+        state.points += coinsToReceive;
+        saveState();
+        renderUI();
+        exchangeModal.classList.add('hidden');
+      };
+
+      if (tg?.showConfirm) {
+        tg.showConfirm(
+          `Spend ${stars} Telegram Stars to get ${coinsToReceive.toLocaleString()} Apex Coins?`,
+          (ok) => {
+            if (ok) completeExchange();
+          }
+        );
+      } else {
+        completeExchange();
+      }
+    });
+
+    // Upgrades Logic
+    const buyTapUpgBtn = document.getElementById('buy-tap-upg');
+    const buyEnergyUpgBtn = document.getElementById('buy-energy-upg');
+
+    buyTapUpgBtn.addEventListener('click', () => {
+      const cost = getTapUpgradeCost();
+      if (state.points >= cost) {
+        state.points -= cost;
+        state.tapLevel += 1;
+        saveState();
+        renderUI();
+      }
+    });
+
+    buyEnergyUpgBtn.addEventListener('click', () => {
+      const cost = getEnergyUpgradeCost();
+      if (state.points >= cost) {
+        state.points -= cost;
+        state.energyLevel += 1;
+        state.energy = getMaxEnergy();
+        saveState();
+        renderUI();
+      }
+    });
+
+    // Deposit Stars Modal
+    const depositModal = document.getElementById('deposit-modal');
+    document.getElementById('open-deposit-btn').addEventListener('click', () => {
+      depositModal.classList.remove('hidden');
+    });
+    document.getElementById('close-deposit-btn').addEventListener('click', () => {
+      depositModal.classList.add('hidden');
+    });
+
+    document.querySelectorAll('.star-package').forEach((pkg) => {
+      pkg.addEventListener('click', () => {
+        const stars = Number(pkg.dataset.stars);
+        const reward = Number(pkg.dataset.reward);
+
+        if (tg?.showConfirm) {
+          tg.showConfirm(`Deposit ${stars} Telegram Stars for +${reward.toLocaleString()} Apex Coins?`, (ok) => {
+            if (ok) {
+              state.points += reward;
+              saveState();
+              renderUI();
+              depositModal.classList.add('hidden');
+            }
+          });
+        } else {
+          state.points += reward;
+          saveState();
+          renderUI();
+          depositModal.classList.add('hidden');
+        }
+      });
+    });
+
+    // Bottom Navigation Tabs (Game, Upgrade, Leaderboard, Airdrop)
+    const navItems = document.querySelectorAll('.nav-item');
+    const tabViews = {
+      game: document.getElementById('tab-game'),
+      upgrade: document.getElementById('tab-upgrade'),
+      leaderboard: document.getElementById('tab-leaderboard'),
+      airdrop: document.getElementById('tab-airdrop')
+    };
+
+    navItems.forEach((item) => {
+      item.addEventListener('click', () => {
+        const target = item.dataset.tab;
+        navItems.forEach((n) => n.classList.remove('active'));
+        item.classList.add('active');
+
+        Object.entries(tabViews).forEach(([key, el]) => {
+          if (key === target) {
+            el.classList.remove('hidden');
+            if (key === 'game') el.style.display = 'flex';
+          } else {
+            el.classList.add('hidden');
+            if (key === 'game') el.style.display = 'none';
+          }
+        });
+
+        if (target === 'leaderboard') renderLeaderboard();
+      });
+    });
+
+    function renderLeaderboard() {
+      const userName = tg?.initDataUnsafe?.user?.first_name || 'You';
+      const players = [
+        { name: 'CryptoKing', score: 250000 },
+        { name: 'NovaMiner', score: 142500 },
+        { name: 'StarHunter', score: 89000 },
+        { name: `${userName} (You)`, score: Math.floor(state.points) }
+      ].sort((a, b) => b.score - a.score);
+
+      const listEl = document.getElementById('leaderboard-list');
+      listEl.innerHTML = players
+        .map(
+          (p, idx) => `
+          <div class="list-card">
+            <div><strong>#${idx + 1} ${p.name}</strong></div>
+            <div style="color: var(--accent-gold); font-weight: 700;">${p.score.toLocaleString()} Coins</div>
+          </div>`
+        )
+        .join('');
+    }
+
+    function renderUI() {
+      const maxE = getMaxEnergy();
+      const currentE = Math.floor(state.energy);
+      const tapCost = getTapUpgradeCost();
+      const energyCost = getEnergyUpgradeCost();
+
+      totalPointsEl.textContent = Math.floor(state.points).toLocaleString();
+      tapPowerEl.textContent = `+${getTapPower()}`;
+      energyTextEl.textContent = `${currentE} / ${maxE}`;
+      energyBarFillEl.style.width = `${(state.energy / maxE) * 100}%`;
+
+      statusTapLvlEl.textContent = `Tap Lv. ${state.tapLevel}`;
+      statusEnergyLvlEl.textContent = `Energy Lv. ${state.energyLevel}`;
+
+      document.getElementById('upg-tap-lvl').textContent = state.tapLevel;
+      document.getElementById('upg-energy-lvl').textContent = state.energyLevel;
+
+      buyTapUpgBtn.textContent = `${tapCost.toLocaleString()} Coins`;
+      buyTapUpgBtn.disabled = state.points < tapCost;
+
+      buyEnergyUpgBtn.textContent = `${energyCost.toLocaleString()} Coins`;
+      buyEnergyUpgBtn.disabled = state.points < energyCost;
+    }
+
+    // Initialize
+    syncOfflineEnergy();
+    updateExchangePreview();
+    renderUI();
+  </script>
+</body>
+</html>
